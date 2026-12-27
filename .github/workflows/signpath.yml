@@ -1,0 +1,131 @@
+name: Prepare Windows signing
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Expected EXE product version (for example 0.2.2-beta)
+        required: true
+        type: string
+      sign:
+        description: Request SignPath signing after onboarding
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  prepare:
+    if: github.ref == 'refs/heads/main'
+    runs-on: windows-2025
+    timeout-minutes: 65
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Build application
+        shell: cmd
+        run: call build.cmd
+      - name: Test application
+        shell: cmd
+        run: call test.cmd docs\keyboard.png
+      - name: Verify unsigned executable and record its source
+        shell: pwsh
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+        run: |
+          if ((git rev-parse HEAD) -cne $env:GITHUB_SHA) {
+            throw 'Checkout does not match the workflow commit.'
+          }
+          ./.github/scripts/Verify-SigningArtifact.ps1 -Path bin/SteamZhuyinKeycaps.exe -Version $env:EXPECTED_VERSION -State Unsigned
+          $exe = Get-FileHash -LiteralPath bin/SteamZhuyinKeycaps.exe
+          [ordered]@{
+            repository = $env:GITHUB_REPOSITORY
+            commit = $env:GITHUB_SHA
+            ref = $env:GITHUB_REF
+            run_id = $env:GITHUB_RUN_ID
+            run_attempt = $env:GITHUB_RUN_ATTEMPT
+            file = 'SteamZhuyinKeycaps.exe'
+            version = $env:EXPECTED_VERSION
+            sha256 = $exe.Hash.ToLowerInvariant()
+          } | ConvertTo-Json | Set-Content -LiteralPath bin/build-provenance.json
+
+      - name: Upload unsigned build
+        id: unsigned
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: unsigned-windows-${{ github.sha }}-${{ github.run_attempt }}
+          path: bin/SteamZhuyinKeycaps.exe
+          if-no-files-found: error
+      - name: Record GitHub artifact ID and digest
+        shell: pwsh
+        env:
+          ARTIFACT_ID: ${{ steps.unsigned.outputs.artifact-id }}
+          ARTIFACT_DIGEST: ${{ steps.unsigned.outputs.artifact-digest }}
+        run: |
+          $manifest = Get-Content -LiteralPath bin/build-provenance.json -Raw | ConvertFrom-Json -AsHashtable
+          $manifest.github_artifact_id = $env:ARTIFACT_ID
+          $manifest.github_artifact_sha256 = $env:ARTIFACT_DIGEST
+          $manifest | ConvertTo-Json | Set-Content -LiteralPath bin/build-provenance.json
+      - name: Upload build provenance
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: windows-provenance-${{ github.sha }}-${{ github.run_attempt }}
+          path: bin/build-provenance.json
+          if-no-files-found: error
+
+      - name: Require signing onboarding
+        if: inputs.sign
+        shell: pwsh
+        env:
+          SIGNING_ENABLED: ${{ vars.SIGNPATH_RELEASE_ENABLED }}
+          ORGANIZATION: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          PROJECT: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          POLICY: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          ARTIFACT_CONFIGURATION: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          SIGNER_SUBJECT: ${{ vars.SIGNPATH_SIGNER_SUBJECT }}
+          SIGNING_TOKEN: ${{ secrets.SIGNPATH_API_TOKEN }}
+        run: |
+          if ($env:SIGNING_ENABLED -cne 'true') {
+            throw 'SignPath onboarding is not enabled.'
+          }
+          foreach ($key in 'ORGANIZATION','PROJECT','POLICY','ARTIFACT_CONFIGURATION','SIGNER_SUBJECT','SIGNING_TOKEN') {
+            if ([string]::IsNullOrWhiteSpace([Environment]::GetEnvironmentVariable($key))) {
+              throw "Missing signing configuration: $key"
+            }
+          }
+      - name: Request signing under the manual-approval policy
+        if: inputs.sign
+        uses: SignPath/github-action-submit-signing-request@f6fab66967157cd0cb21458b70a4dcf0d0c273eb # v3
+        with:
+          api-token: ${{ secrets.SIGNPATH_API_TOKEN }}
+          organization-id: ${{ vars.SIGNPATH_ORGANIZATION_ID }}
+          project-slug: ${{ vars.SIGNPATH_PROJECT_SLUG }}
+          signing-policy-slug: ${{ vars.SIGNPATH_SIGNING_POLICY_SLUG }}
+          artifact-configuration-slug: ${{ vars.SIGNPATH_ARTIFACT_CONFIGURATION_SLUG }}
+          github-artifact-id: ${{ steps.unsigned.outputs.artifact-id }}
+          wait-for-completion: true
+          wait-for-completion-timeout-in-seconds: 3300
+          output-artifact-directory: signed
+      - name: Verify and hash signed executable
+        if: inputs.sign
+        shell: pwsh
+        env:
+          EXPECTED_VERSION: ${{ inputs.version }}
+          EXPECTED_SUBJECT: ${{ vars.SIGNPATH_SIGNER_SUBJECT }}
+        run: |
+          $exe = 'signed/SteamZhuyinKeycaps.exe'
+          ./.github/scripts/Verify-SigningArtifact.ps1 -Path $exe -Version $env:EXPECTED_VERSION -State Signed -SignerSubject $env:EXPECTED_SUBJECT
+          $hash = (Get-FileHash -LiteralPath $exe).Hash.ToLowerInvariant()
+          "$hash  SteamZhuyinKeycaps.exe" | Set-Content -LiteralPath signed/SHA256SUMS.txt
+      - name: Upload verified signed executable
+        if: inputs.sign
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: signed-windows-${{ github.sha }}-${{ github.run_attempt }}
+          path: |
+            signed/SteamZhuyinKeycaps.exe
+            signed/SHA256SUMS.txt
+          if-no-files-found: error
