@@ -6,11 +6,17 @@ Windows 上的 Steam 螢幕鍵盤注音提示工具。把台灣標準注音鍵�
 
 A Windows overlay for 41 Taiwanese Zhuyin (Bopomofo) key hints on the Steam virtual keyboard. Bring your own Chinese IME. See [English quick start](docs/EN.md).
 
-![Big Picture 實機畫面，琥珀黃注音與透明底](docs/keyboard.png)
+![Steam Big Picture 完整鍵盤前後對照，上方為原始鍵盤，下方為開啟琥珀黃注音提示後](docs/keyboard-comparison.png)
+
+## v0.2.2-beta 主要變更
+
+- 重複儲存相同設定時略過寫入。切換 Windows 登入自啟時，會保留其他程式的同名捷徑。
+- 如果儲存中途失敗，已套用的設定會保留。排除問題後可再次儲存，重啟工具後也能重試。
+- 新增重複操作、同名捷徑衝突及寫入失敗後重試的自動化測試。GitHub Actions 會在 Windows 編譯、測試及檢查封裝。
 
 ## 先試一次
 
-1. 在 GitHub 的 Releases 頁面找到標記為 Pre-release 的版本，下載 `SteamZhuyinKeycaps-v0.2.2-beta-Windows.zip` 和 `SHA256SUMS.txt`。若尚未提供下載，可依下方步驟從原始碼建置。
+1. 前往 [v0.2.2-beta 發布頁面](https://github.com/jeterchou/steam-zhuyin-keycaps/releases/tag/v0.2.2-beta)，下載 [Windows ZIP](https://github.com/jeterchou/steam-zhuyin-keycaps/releases/download/v0.2.2-beta/SteamZhuyinKeycaps-v0.2.2-beta-Windows.zip) 和 [SHA256SUMS.txt](https://github.com/jeterchou/steam-zhuyin-keycaps/releases/download/v0.2.2-beta/SHA256SUMS.txt)。
 2. 在下載資料夾用 PowerShell 執行下列命令，比對 Windows 壓縮檔的 SHA-256。檔案不符或安全軟體警告時請停止。此測試版未簽章，請勿關閉防護或新增例外。
 
    ```powershell
@@ -47,6 +53,6 @@ A Windows overlay for 41 Taiwanese Zhuyin (Bopomofo) key hints on the Steam virt
 
 在 Windows 原始碼根目錄執行 `.\build.cmd`，輸出 `bin\SteamZhuyinKeycaps.exe`。執行 `.\test.cmd` 可編譯並執行獨立測試。兩者使用 Windows .NET Framework 的 C# 編譯器，不需下載套件。已附原創 ICO，只有重建圖示時需要 Python 3 執行 `python assets\icon.py`。
 
-[變更紀錄](CHANGELOG.md) · [回報問題](CONTRIBUTING.md) · [安全說明](SECURITY.md) ? [Code signing policy](CODE_SIGNING.md) · [選用 CSS 主題](optional/README.md)
+[變更紀錄](CHANGELOG.md) · [回報問題](CONTRIBUTING.md) · [安全說明](SECURITY.md) · [Code signing policy](CODE_SIGNING.md) · [選用 CSS 主題](optional/README.md)
 
 本專案由社群獨立開發，與 Valve 無隸屬或背書關係。程式及原創素材依 [MIT](LICENSE) 授權。Steam 名稱、商標和實機畫面中的第三方介面由各權利人所有。
