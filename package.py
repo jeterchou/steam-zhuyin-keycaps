@@ -8,15 +8,16 @@ import re
 root = Path(__file__).resolve().parent
 out = root / "dist"
 out.mkdir(exist_ok=True)
-prefix = "SteamZhuyinKeycaps-v0.2.1-beta-"
+prefix = "SteamZhuyinKeycaps-v0.2.2-beta-"
 app = root / "bin/SteamZhuyinKeycaps.exe"
 assert app.read_bytes()[:2] == b"MZ"
 source = ["LICENSE", "README.md", "START-HERE.txt", "SECURITY.md", "CONTRIBUTING.md",
           "CHANGELOG.md", ".gitattributes", ".gitignore", "build.cmd", "test.cmd", "package.py"]
 source += ["src/" + f + ".cs" for f in ("Overlay", "Settings", "Keyboard")]
 source += ["tests/Tests.cs", "assets/icon.py", "assets/keycap.ico",
-           ".github/ISSUE_TEMPLATE/bug.md", ".github/PULL_REQUEST_TEMPLATE.md"]
-docs = ["docs/" + f for f in ("EN.md", "TESTING.md", "RELEASE-v0.2.1-beta.md",
+           ".github/ISSUE_TEMPLATE/bug.md", ".github/PULL_REQUEST_TEMPLATE.md",
+           ".github/workflows/windows.yml"]
+docs = ["docs/" + f for f in ("EN.md", "TESTING.md", "RELEASE-v0.2.2-beta.md",
                                "keyboard.png", "settings.png")]
 optional = ["optional/README.md", "optional/Steam Zhuyin Keycaps/theme.json",
             "optional/Steam Zhuyin Keycaps/shared.css"]

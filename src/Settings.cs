@@ -89,7 +89,7 @@ partial class Overlay {
         using(var d=new Form()){
             dialog=d;
             d.Icon=Icon;
-            d.Text="Steam Zhuyin Keycaps  ·  0.2.1-beta";
+            d.Text="Steam Zhuyin Keycaps  ·  0.2.2-beta";
             d.BackColor=Color.FromArgb(242,246,250);
             d.ForeColor=Color.FromArgb(21,39,59);
             d.Font=new Font("Microsoft JhengHei UI",10);

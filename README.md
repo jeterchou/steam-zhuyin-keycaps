@@ -14,7 +14,7 @@ A Windows overlay for 41 Taiwanese Zhuyin (Bopomofo) key hints on the Steam virt
 2. 在下載資料夾用 PowerShell 執行下列命令，比對 Windows 壓縮檔的 SHA-256。檔案不符或安全軟體警告時請停止。此測試版未簽章，請勿關閉防護或新增例外。
 
    ```powershell
-   Get-FileHash .\SteamZhuyinKeycaps-v0.2.1-beta-Windows.zip -Algorithm SHA256
+   Get-FileHash -LiteralPath (Read-Host "????? Windows ZIP ??") -Algorithm SHA256
    ```
 
 3. 解壓縮到固定位置，以一般使用者執行 `SteamZhuyinKeycaps.exe`。程式在通知區顯示青綠色鍵帽圖示，未開啟鍵盤時不會顯示主視窗。
