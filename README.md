@@ -2,18 +2,19 @@
 
 Windows 上的 Steam 螢幕鍵盤注音提示工具。把台灣標準注音鍵位直接標在 Steam 預設深色 QWERTY 鍵帽上，適合在 Big Picture 使用手把打字。Steam Link 能否看到提示，取決於主機如何擷取畫面。
 
-**v0.2.0-beta · Windows · MIT**  
+**v0.2.1-beta · Windows · MIT**
+
 A Windows overlay for 41 Taiwanese Zhuyin (Bopomofo) key hints on the Steam virtual keyboard. Bring your own Chinese IME. See [English quick start](docs/EN.md).
 
-![Big Picture 實機畫面，金黃注音與透明底](docs/keyboard.png)
+![Big Picture 實機畫面，琥珀黃注音與透明底](docs/keyboard.png)
 
 ## 先試一次
 
-1. 在 GitHub 的 Releases 頁面找到標記為 Pre-release 的版本，下載 `SteamZhuyinKeycaps-v0.2.0-beta-Windows.zip` 和 `SHA256SUMS.txt`。若尚未提供下載，可依下方步驟從原始碼建置。
+1. 在 GitHub 的 Releases 頁面找到標記為 Pre-release 的版本，下載 `SteamZhuyinKeycaps-v0.2.1-beta-Windows.zip` 和 `SHA256SUMS.txt`。若尚未提供下載，可依下方步驟從原始碼建置。
 2. 在下載資料夾用 PowerShell 執行下列命令，比對 Windows 壓縮檔的 SHA-256。檔案不符或安全軟體警告時請停止。此測試版未簽章，請勿關閉防護或新增例外。
 
    ```powershell
-   Get-FileHash .\SteamZhuyinKeycaps-v0.2.0-beta-Windows.zip -Algorithm SHA256
+   Get-FileHash .\SteamZhuyinKeycaps-v0.2.1-beta-Windows.zip -Algorithm SHA256
    ```
 
 3. 解壓縮到固定位置，以一般使用者執行 `SteamZhuyinKeycaps.exe`。程式在通知區顯示青綠色鍵帽圖示，未開啟鍵盤時不會顯示主視窗。
@@ -24,12 +25,12 @@ A Windows overlay for 41 Taiwanese Zhuyin (Bopomofo) key hints on the Steam virt
 
 ## 設定與移除
 
-![設定視窗，示範 140% 金黃字](docs/settings.png)
+![設定視窗，示範 140% 琥珀黃字](docs/settings.png)
 
 雙擊通知區圖示，或右鍵選「設定…」。程式未執行時也能以 `SteamZhuyinKeycaps.exe --settings` 開啟。按「儲存」後切回 Steam。
 
-- **注音大小** 可選 80%、100%、120%、140%。程式依鍵帽空間限制大小。電視上可先試 140% 金黃字。
-- **注音顏色** 可選冰藍、白色、金黃、薄荷綠、櫻粉。首次使用為 100% 冰藍透明底。反白鍵自動使用深色字，亦可勾選深藍底。
+- **注音大小** 可選 80%、100%、120%、140%。程式依鍵帽空間限制大小。電視上可先試 140% 琥珀黃字。
+- **注音顏色** 可選冰晶藍、純粹白、琥珀黃、薄荷綠、櫻花粉。首次使用為 100% 冰晶藍透明底。反白鍵自動使用深色字，亦可勾選深藍底。
 - **登入時啟動** 預設關閉。開啟後僅在目前使用者的啟動資料夾建立 `Steam Zhuyin Keycaps.lnk`，不會啟動 Steam。
 - **升級** 請先取消登入自啟並儲存，從通知區退出舊版，再替換檔案。v0.1.6 的外觀設定會保留。舊版與新版共用單一執行個體鎖。
 - **移除** 取消自啟、儲存並退出後，移除解壓縮的程式。若要清除偏好，再刪除 `%LOCALAPPDATA%\SteamZhuyinKeycaps\appearance.txt`。若程式已搬移，請在 Win+R 輸入 `shell:startup`，確認同名捷徑確實指向本程式後再刪除。

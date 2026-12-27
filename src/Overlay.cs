@@ -10,8 +10,8 @@ using System.Linq;
 
 [assembly:System.Reflection.AssemblyTitle("Steam Zhuyin Keycaps")]
 [assembly:System.Reflection.AssemblyProduct("Steam Zhuyin Keycaps")]
-[assembly:System.Reflection.AssemblyVersion("0.2.0.0")]
-[assembly:System.Reflection.AssemblyInformationalVersion("0.2.0-beta")]
+[assembly:System.Reflection.AssemblyVersion("0.2.1.0")]
+[assembly:System.Reflection.AssemblyInformationalVersion("0.2.1-beta")]
 
 partial class Overlay : Form {
     [DllImport("user32.dll")] static extern bool SetProcessDPIAware();
@@ -97,7 +97,7 @@ partial class Overlay : Form {
             using(var timer=new Timer()){
                 form.Icon=icon;
                 form.ReadPrefs();
-                tray.Icon=icon;tray.Text="Steam 注音鍵帽 0.2.0-beta";
+                tray.Icon=icon;tray.Text="Steam 注音鍵帽 0.2.1-beta";
                 tray.ContextMenu=new ContextMenu();
                 tray.ContextMenu.MenuItems.Add("設定…",(s,e)=>form.Settings());
                 tray.DoubleClick+=(s,e)=>form.Settings();

@@ -1,4 +1,4 @@
-﻿Steam Zhuyin Keycaps v0.2.0-beta
+﻿Steam Zhuyin Keycaps v0.2.1-beta
 
 1. 將整個壓縮檔解壓縮到固定位置，先退出舊版。
 2. 執行 SteamZhuyinKeycaps.exe，雙擊通知區鍵帽圖示開啟設定。

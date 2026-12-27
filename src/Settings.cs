@@ -10,7 +10,7 @@ using System.Linq;
 
 partial class Overlay {
     static readonly Color[] colors={Color.FromArgb(173,223,250),Color.White,Color.FromArgb(255,216,111),Color.FromArgb(116,240,191),Color.FromArgb(255,175,196)};
-    static readonly string[] names={"冰藍","白色","金黃","薄荷綠","櫻粉"};
+    static readonly string[] names={"冰晶藍","純粹白","琥珀黃","薄荷綠","櫻花粉"};
     static readonly int[] sizes={80,100,120,140};
     int scale=1, ink=0;
     bool plate;
@@ -67,7 +67,7 @@ partial class Overlay {
         using(var d=new Form()){
             dialog=d;
             d.Icon=Icon;
-            d.Text="Steam Zhuyin Keycaps  ·  0.2.0-beta";
+            d.Text="Steam Zhuyin Keycaps  ·  0.2.1-beta";
             d.BackColor=Color.FromArgb(242,246,250);
             d.ForeColor=Color.FromArgb(21,39,59);
             d.Font=new Font("Microsoft JhengHei UI",10);
