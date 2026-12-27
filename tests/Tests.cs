@@ -9,15 +9,59 @@ using System.IO;
 using System.Linq;
 
 partial class Overlay {
+    static void ExpectIOException(Action operation){
+        try { operation(); }
+        catch(IOException) { return; }
+        throw new Exception("Expected an I/O failure");
+    }
+
+    static void TestSettings(Overlay form){
+        form.SaveSettings(3,2,true,true);
+        if(!EnabledAtLogin())throw new Exception("Shortcut missing");
+        var shortcutTime=File.GetLastWriteTimeUtc(startup);
+        var prefsTime=File.GetLastWriteTimeUtc(prefs);
+        using(var heldLink=new FileStream(startup,FileMode.Open,FileAccess.Read,FileShare.Read))
+        using(var heldPrefs=new FileStream(prefs,FileMode.Open,FileAccess.Read,FileShare.Read)){
+            form.SaveSettings(3,2,true,true);
+        }
+        if(File.GetLastWriteTimeUtc(startup)!=shortcutTime||File.GetLastWriteTimeUtc(prefs)!=prefsTime)
+            throw new Exception("Repeated save rewrote an unchanged file");
+
+        using(var heldPrefs=new FileStream(prefs,FileMode.Open,FileAccess.Read,FileShare.Read)){
+            ExpectIOException(()=>form.SaveSettings(1,4,false,false));
+        }
+        if(File.Exists(startup)||File.ReadAllText(prefs)!="3,2,1"||form.scale!=3)
+            throw new Exception("Unexpected state after blocked preference write");
+        using(var restarted=new Overlay()){
+            restarted.ReadPrefs();
+            restarted.SaveSettings(1,4,false,false);
+            restarted.SaveSettings(1,4,false,false);
+            if(File.Exists(startup)||File.ReadAllText(prefs)!="1,4,0"||restarted.ink!=4)
+                throw new Exception("Retry after restart did not complete the save");
+        }
+
+        WriteShortcut(startup,Path.Combine(Environment.SystemDirectory,"notepad.exe"));
+        var foreignShortcut=File.ReadAllBytes(startup);
+        ExpectIOException(()=>form.SaveSettings(3,2,true,true));
+        if(!File.ReadAllBytes(startup).SequenceEqual(foreignShortcut)||File.ReadAllText(prefs)!="1,4,0")
+            throw new Exception("Failed enable changed existing settings or a foreign shortcut");
+        SetLogin(false);
+        if(!File.ReadAllBytes(startup).SequenceEqual(foreignShortcut))
+            throw new Exception("Disable removed a foreign shortcut");
+        File.Delete(startup);
+        form.SaveSettings(3,2,true,true);
+        if(!EnabledAtLogin())throw new Exception("Enable retry did not create shortcut");
+        SetLogin(false);
+        SetLogin(false);
+        if(File.Exists(startup))throw new Exception("Shortcut not removed");
+        Console.WriteLine("PASS: repeated saves and shortcut changes, blocked writes and retry after restart");
+    }
+
     static int TestMain(string[] args){
             var dir=Directory.CreateDirectory(Path.Combine(Path.GetTempPath(),"Zhuyin-"+Guid.NewGuid())).FullName;
             startup=Path.Combine(dir,"Test.lnk");prefs=Path.Combine(dir,"prefs.txt");
-            SetLogin(true);
-            if(!EnabledAtLogin())throw new Exception("Shortcut missing");
-            SetLogin(false);
-            if(File.Exists(startup))throw new Exception("Shortcut not removed");
             using(var f=new Overlay()){
-                f.scale=3;f.ink=2;f.plate=true;f.SavePrefs();
+                TestSettings(f);
                 f.scale=1;f.ink=0;f.plate=false;f.ReadPrefs();
                 if(f.scale!=3||f.ink!=2||!f.plate)throw new InvalidDataException();
                 using(var image=new Bitmap(150,100))using(var g=Graphics.FromImage(image)){

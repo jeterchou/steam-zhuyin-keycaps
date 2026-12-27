@@ -17,26 +17,42 @@ partial class Overlay {
     bool[] bright=new bool[41];
     static string prefs=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"SteamZhuyinKeycaps","appearance.txt");
     static string startup=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Startup),"Steam Zhuyin Keycaps.lnk");
-    static string LinkTarget(bool enable){
-        if(!File.Exists(startup)&&!enable)return "";
-        dynamic sh=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
-        dynamic link=sh.CreateShortcut(startup);
-        if(enable){
-            link.TargetPath=Application.ExecutablePath;link.Arguments="--login";
-            link.WorkingDirectory=Application.StartupPath;
-            link.Description="Steam Zhuyin Keycaps";
-            link.Save();
-        }
-        return link.TargetPath;
+    static void WriteShortcut(string path, string target){
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        dynamic link=shell.CreateShortcut(path);
+        link.TargetPath=target;
+        link.Arguments="--login";
+        link.WorkingDirectory=Path.GetDirectoryName(target);
+        link.Description="Steam Zhuyin Keycaps";
+        link.Save();
     }
-    static bool EnabledAtLogin(){return string.Equals(LinkTarget(false),Application.ExecutablePath,StringComparison.OrdinalIgnoreCase);}
+    static bool EnabledAtLogin(){
+        if(!File.Exists(startup))return false;
+        dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell"));
+        dynamic link=shell.CreateShortcut(startup);
+        return string.Equals((string)link.TargetPath,Application.ExecutablePath,StringComparison.OrdinalIgnoreCase);
+    }
     static void SetLogin(bool enable){
-        
-        if(File.Exists(startup)&&!EnabledAtLogin())
-            throw new IOException("啟動資料夾已有同名捷徑，請先檢查其目標。");
-        if(enable)LinkTarget(true);
-        else if(EnabledAtLogin())File.Delete(startup);
-        if(EnabledAtLogin()!=enable)throw new IOException("無法更新登入捷徑。");
+        if(EnabledAtLogin()){
+            if(!enable)File.Delete(startup);
+            return;
+        }
+        if(!enable)return;
+        if(File.Exists(startup))
+            throw new IOException("????????????????????");
+
+        // Stage on the same volume, outside the Startup folder's launchable files.
+        var staging=Path.Combine(Path.GetDirectoryName(startup),"Zhuyin-"+Guid.NewGuid());
+        Directory.CreateDirectory(staging);
+        var stagedLink=Path.Combine(staging,"Startup.lnk");
+        try{
+            WriteShortcut(stagedLink,Application.ExecutablePath);
+            // Move refuses to overwrite a shortcut created in the meantime.
+            File.Move(stagedLink,startup);
+        }finally{
+            File.Delete(stagedLink);
+            Directory.Delete(staging);
+        }
     }
     void ReadPrefs(){
         try{
@@ -48,14 +64,20 @@ partial class Overlay {
             }
         }catch(IOException){}catch(UnauthorizedAccessException){}
     }
-    void SavePrefs(){
-        Directory.CreateDirectory(Path.GetDirectoryName(prefs));
-        var tmp=prefs+"."+Guid.NewGuid()+".tmp";
-        try{
-            File.WriteAllText(tmp,scale+","+ink+","+(plate?"1":"0"));
-            if(File.Exists(prefs))File.Replace(tmp,prefs,null);
-            else File.Move(tmp,prefs);
-        }finally{if(File.Exists(tmp))File.Delete(tmp);}
+    void SaveSettings(int newScale,int newInk,bool newPlate,bool? enableLogin){
+        // Each change can be retried independently if the other write fails.
+        if(enableLogin.HasValue)SetLogin(enableLogin.Value);
+        var value=newScale+","+newInk+","+(newPlate?"1":"0");
+        if(!File.Exists(prefs)||File.ReadAllText(prefs)!=value){
+            Directory.CreateDirectory(Path.GetDirectoryName(prefs));
+            var tmp=prefs+"."+Guid.NewGuid()+".tmp";
+            try{
+                File.WriteAllText(tmp,value);
+                if(File.Exists(prefs))File.Replace(tmp,prefs,null);
+                else File.Move(tmp,prefs);
+            }finally{if(File.Exists(tmp))File.Delete(tmp);}
+        }
+        scale=newScale;ink=newInk;plate=newPlate;
     }
     Form dialog;
     void Settings(){
@@ -103,17 +125,11 @@ partial class Overlay {
             sz.SelectedIndexChanged+=(s,e)=>preview.Invalidate();co.SelectedIndexChanged+=(s,e)=>preview.Invalidate();bg.CheckedChanged+=(s,e)=>preview.Invalidate();
             save.Click+=(s,e)=>{
                 try{
-                    int oldScale=scale,oldInk=ink;bool oldPlate=plate;
-                    bool change=login.Enabled&&login.Checked!=EnabledAtLogin();
-                    if(change)SetLogin(login.Checked);
-                    scale=sz.SelectedIndex;ink=co.SelectedIndex;plate=bg.Checked;
-                    try{SavePrefs();}catch{
-                        scale=oldScale;ink=oldInk;plate=oldPlate;
-                        if(change)SetLogin(!login.Checked);
-                        throw;
-                    }
+                    SaveSettings(sz.SelectedIndex,co.SelectedIndex,bg.Checked,login.Enabled?(bool?)login.Checked:null);
                     Invalidate();d.Close();
-                }catch(Exception ex){MessageBox.Show(d,ex.Message,"無法儲存全部設定");}
+                }catch(Exception ex){
+                    MessageBox.Show(d,ex.Message+"\r\n\r\n????????????????????????","?????");
+                }
             };
             d.ShowDialog();
         }
