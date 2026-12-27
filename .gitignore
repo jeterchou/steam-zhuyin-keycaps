@@ -1,0 +1,7 @@
+/bin/
+/dist/
+*.user
+*.lnk
+*.log
+.vs/
+Thumbs.db

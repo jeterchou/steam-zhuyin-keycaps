@@ -1,0 +1,16 @@
+{
+    "name":  "Steam Zhuyin Keycaps",
+    "author":  "Steam Zhuyin Keycaps contributors",
+    "version":  "v0.1.2-test",
+    "description":  "Traditional Chinese (Taiwan) Zhuyin hints on the existing QWERTY keyboard. Visual-only experimental theme.",
+    "target":  "Keyboard",
+    "manifest_version":  8,
+    "inject":  {
+                   "shared.css":  [
+                                      "bigpicture",
+                                      "QuickAccess",
+                                      "MainMenu",
+                                      "Keyboard.*"
+                                  ]
+               }
+}
