@@ -1,0 +1,9 @@
+﻿Steam Zhuyin Keycaps v0.2.0-beta
+
+1. 將整個壓縮檔解壓縮到固定位置，先退出舊版。
+2. 執行 SteamZhuyinKeycaps.exe，雙擊通知區鍵帽圖示開啟設定。
+3. 選用 Steam 預設深色 QWERTY 鍵盤和 Windows 微軟注音，在 Big Picture 的搜尋欄叫出螢幕鍵盤。
+4. 右鍵通知區圖示可退出。移除或搬移前請先在設定取消登入自啟並儲存。
+5. 詳細說明及限制請看 README.md、docs/TESTING.md 和 SECURITY.md。
+
+本測試版未簽章。安全軟體若阻擋請停止，請勿解除隔離或停用防護。
