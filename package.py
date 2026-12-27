@@ -11,7 +11,7 @@ out.mkdir(exist_ok=True)
 prefix = "SteamZhuyinKeycaps-v0.2.2-beta-"
 app = root / "bin/SteamZhuyinKeycaps.exe"
 assert app.read_bytes()[:2] == b"MZ"
-source = ["LICENSE", "README.md", "START-HERE.txt", "SECURITY.md", "CONTRIBUTING.md",
+source = ["LICENSE", "README.md", "START-HERE.txt", "SECURITY.md", "CODE_SIGNING.md", "CONTRIBUTING.md",
           "CHANGELOG.md", ".gitattributes", ".gitignore", "build.cmd", "test.cmd", "package.py"]
 source += ["src/" + f + ".cs" for f in ("Overlay", "Settings", "Keyboard")]
 source += ["tests/Tests.cs", "assets/icon.py", "assets/keycap.ico",
@@ -48,7 +48,7 @@ def pack(kind, files):
     checks.append(path)
 
 pack("Source", [(n, "SteamZhuyinKeycaps/" + n) for n in source])
-portable = ["START-HERE.txt", "LICENSE", "README.md", "SECURITY.md", "CONTRIBUTING.md",
+portable = ["START-HERE.txt", "LICENSE", "README.md", "SECURITY.md", "CODE_SIGNING.md", "CONTRIBUTING.md",
             "CHANGELOG.md", "optional/README.md"] + docs
 pack("Windows", [("bin/" + app.name, app.name)] + [(n,n) for n in portable])
 pack("Optional-CSS", [(n,n[len("optional/"):]) for n in optional] + [("LICENSE","LICENSE")])

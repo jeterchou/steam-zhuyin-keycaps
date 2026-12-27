@@ -47,6 +47,6 @@ A Windows overlay for 41 Taiwanese Zhuyin (Bopomofo) key hints on the Steam virt
 
 在 Windows 原始碼根目錄執行 `.\build.cmd`，輸出 `bin\SteamZhuyinKeycaps.exe`。執行 `.\test.cmd` 可編譯並執行獨立測試。兩者使用 Windows .NET Framework 的 C# 編譯器，不需下載套件。已附原創 ICO，只有重建圖示時需要 Python 3 執行 `python assets\icon.py`。
 
-[變更紀錄](CHANGELOG.md) · [回報問題](CONTRIBUTING.md) · [安全說明](SECURITY.md) · [選用 CSS 主題](optional/README.md)
+[變更紀錄](CHANGELOG.md) · [回報問題](CONTRIBUTING.md) · [安全說明](SECURITY.md) ? [Code signing policy](CODE_SIGNING.md) · [選用 CSS 主題](optional/README.md)
 
 本專案由社群獨立開發，與 Valve 無隸屬或背書關係。程式及原創素材依 [MIT](LICENSE) 授權。Steam 名稱、商標和實機畫面中的第三方介面由各權利人所有。
